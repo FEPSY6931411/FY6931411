@@ -335,22 +335,26 @@ button.addEventListener("click", changeColor);
 
 
 
-<!-- //////////////////////////////////////////////////////////////////////// -->
-<!-- ////////////////////////// Adding last update ////////////////////////// -->
-<!-- //////////////////////////////////////////////////////////////////////// -->
-
+<!-- //////////////////////////////////////////////////////////////////////////////// -->
+<!-- ////////////////////////////// Adding last update ////////////////////////////// -->
+<!-- //////////////////////////////////////////////////////////////////////////////// -->
 <div id="last-updated">Loading last update time...</div>
 
-<!-- Verify Button -->
 <button onclick="verifyLastUpdatedTime()" style="display: block; margin: 10px auto; padding: 8px 16px;">
     Verify Last Modified Time
 </button>
 
+<!-- //////////////////////////////////////////////////////////////////////////////// -->
+<!-- ////////////////////////////// Word count function ///////////////////////////// -->
+<!-- //////////////////////////////////////////////////////////////////////////////// -->
+<p id="totalWordCount"></p>
+<hr>
+
 <script>
+    // --- GitHub Last Update ---
     async function getLastUpdatedTime() {
         const username = 'rr01258';
         const repo = 'FY6931411';
-
         const url = `https://api.github.com/repos/${username}/${repo}/commits`;
 
         try {
@@ -368,8 +372,6 @@ button.addEventListener("click", changeColor);
             const commits = await response.json();
             if (commits && commits.length > 0) {
                 const lastCommitDate = new Date(commits[0].commit.committer.date);
-
-                // Displaying the time on load
                 document.getElementById('last-updated').innerText = `Last Modified Time: ${lastCommitDate.toLocaleString()}`;
             } else {
                 document.getElementById('last-updated').innerText = 'No commits found in the repository.';
@@ -380,18 +382,39 @@ button.addEventListener("click", changeColor);
         }
     }
 
-    // Function to verify the last update time by re-fetching it from the API
     async function verifyLastUpdatedTime() {
         document.getElementById('last-updated').innerText = 'Verifying...';
         await getLastUpdatedTime();
         alert("Last modified time has been successfully verified from GitHub API.");
     }
 
-    // Initial load to display the time on page load
-    window.onload = getLastUpdatedTime;
-</script>
-```[cite: 1]
+    // --- Word Count ---
+    function displayWordCount(sectionId) {
+        const element = document.getElementById(sectionId);
+        if (!element) return 0; // Prevents crashing if an ID is missing
+        const text = element.textContent.trim();
+        if (text === "") return 0;
+        return text.split(/\s+/).length;
+    }
 
+    function displayTotalWordCount() {
+        const AbstractCount = displayWordCount("Abstract_InText");
+        const PhysiologyCount = displayWordCount("Physiology_InText");
+        const RadiationCount = displayWordCount("Radiation_InText");
+        const PropulsionCount = displayWordCount("Propulsion_InText");
+        const CommsCount = displayWordCount("Comms_InText");
+        const ConclusionCount = displayWordCount("Conclusion_InText");
+
+        const totalWordCount = AbstractCount + PhysiologyCount + RadiationCount + PropulsionCount + CommsCount + ConclusionCount;
+        document.getElementById("totalWordCount").innerText = `Total word count: ${totalWordCount}`;
+    }
+
+    // --- Run BOTH functions when the page loads ---
+    window.onload = function() {
+        getLastUpdatedTime();
+        displayTotalWordCount();
+    };
+</script>
 
 
 
